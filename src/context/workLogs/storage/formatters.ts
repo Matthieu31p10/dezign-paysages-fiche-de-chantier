@@ -82,7 +82,6 @@ export const formatWorkLogForDatabase = (workLog: WorkLog) => {
     linked_project_id: workLog.linkedProjectId || null,
     signed_quote_amount: workLog.signedQuoteAmount,
     is_quote_signed: workLog.isQuoteSigned,
-    is_blank_worksheet: workLog.isBlankWorksheet,
     created_at: workLog.createdAt?.toISOString() || new Date().toISOString(),
     created_by: workLog.createdBy
   };

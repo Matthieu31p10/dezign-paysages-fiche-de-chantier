@@ -1,0 +1,3 @@
+# Architecture rules
+
+- During the Cloud migration, resolve the application's client import to `applicationClient.ts`, which reuses the generated Cloud client with the preserved legacy table contract; this keeps existing queries type-safe without modifying generated files or creating a second auth session. Remove the adapter and aliases once Cloud contains the legacy schema; the contract does not imply that tables or data have been migrated.

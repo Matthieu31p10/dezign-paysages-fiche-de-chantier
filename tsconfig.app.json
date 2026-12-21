@@ -21,6 +21,9 @@
     "noImplicitAny": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
+      "@/integrations/supabase/client": [
+        "./src/integrations/supabase/applicationClient.ts"
+      ],
       "@/*": [
         "./src/*"
       ]

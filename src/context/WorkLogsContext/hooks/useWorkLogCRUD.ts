@@ -79,11 +79,12 @@ export const useWorkLogCRUD = (workLogs: WorkLog[], setWorkLogs: React.Dispatch<
 
       console.log('Successfully inserted:', data);
 
+      if (!data) throw new Error('No work log returned after insertion');
+
       // Gérer les consumables si ils existent
       if (workLog.consumables && workLog.consumables.length > 0) {
         const consumablesData = workLog.consumables.map(consumable => ({
           id: consumable.id || crypto.randomUUID(),
-          [isBlankWorksheet ? 'blank_worksheet_id' : 'work_log_id']: data.id,
           supplier: consumable.supplier || '',
           product: consumable.product || '',
           unit: consumable.unit || 'unité',
@@ -93,10 +94,14 @@ export const useWorkLogCRUD = (workLogs: WorkLog[], setWorkLogs: React.Dispatch<
           saved_for_reuse: false
         }));
 
-        const tableName = isBlankWorksheet ? 'blank_worksheet_consumables' : 'consumables';
-        const { error: consumablesError } = await supabase
-          .from(tableName)
-          .insert(consumablesData);
+        const result = isBlankWorksheet
+          ? await supabase.from('blank_worksheet_consumables').insert(
+              consumablesData.map(item => ({ ...item, blank_worksheet_id: data.id }))
+            )
+          : await supabase.from('consumables').insert(
+              consumablesData.map(item => ({ ...item, work_log_id: data.id }))
+            );
+        const consumablesError = result.error;
 
         if (consumablesError) {
           console.error('Error inserting consumables:', consumablesError);
