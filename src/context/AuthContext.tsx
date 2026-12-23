@@ -1,143 +1,77 @@
-
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { User, AuthState, UserRole } from '@/types/models';
+import React, { createContext, useContext } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { User, UserRole } from '@/types/models';
 import { AuthContextType } from './types';
+import { useCloudAuth } from './CloudAuthContext';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [auth, setAuth] = useState<AuthState>({
-    isAuthenticated: false,
-    currentUser: null
+  const { user, signIn, signOut } = useCloudAuth();
+  const { data: identity } = useQuery({
+    queryKey: ['current-user-profile', user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const [profileResult, roleResult] = await Promise.all([
+        supabase.from('profiles').select('first_name,last_name,permissions').eq('id', user!.id).maybeSingle(),
+        supabase.rpc('get_user_role_secure', { _user_id: user!.id }),
+      ]);
+      if (profileResult.error) throw profileResult.error;
+      if (roleResult.error) throw roleResult.error;
+      return { profile: profileResult.data, role: roleResult.data };
+    },
   });
 
-  const [users, setUsers] = useState<User[]>([
-    {
-      id: 'admin-default',
-      username: 'admin',
-      password: 'admin',
-      role: 'admin',
-      name: 'Administrateur',
-      email: 'admin@example.com',
-      createdAt: new Date(),
-      permissions: {
-        admin: true,
-        projects: true,
-        worklogs: true,
-        reports: true,
-        blanksheets: true
-      }
+  const metadata = user?.user_metadata;
+  const profile = identity?.profile;
+  const name = [profile?.first_name ?? metadata?.first_name, profile?.last_name ?? metadata?.last_name]
+    .filter(Boolean).join(' ').trim();
+  const role = identity?.role;
+  const currentUser: User | null = user ? {
+    id: user.id,
+    username: user.email || '',
+    email: user.email || '',
+    password: '',
+    name: name || metadata?.full_name || user.email || 'Utilisateur',
+    createdAt: new Date(user.created_at),
+    role: role === 'admin' || role === 'manager' || role === 'user' ? role : 'readonly',
+    permissions: (profile?.permissions || {}) as Record<string, boolean>,
+  } : null;
+
+  const login = async (email: string, password: string) => {
+    const { error } = await signIn(email, password);
+    return !error;
+  };
+  const logout = async () => {
+    const { error } = await signOut();
+    if (error) {
+      toast.error('La déconnexion a échoué. Veuillez réessayer.');
+      return false;
     }
-  ]);
-
-  // Check for existing session on mount
-  useEffect(() => {
-    const savedAuth = localStorage.getItem('authState');
-    if (savedAuth) {
-      try {
-        const parsedAuth = JSON.parse(savedAuth);
-        setAuth(parsedAuth);
-      } catch (error) {
-        console.error('Error parsing saved auth state:', error);
-      }
-    }
-  }, []);
-
-  // Save auth state to localStorage whenever it changes
-  useEffect(() => {
-    localStorage.setItem('authState', JSON.stringify(auth));
-  }, [auth]);
-
-  const login = useCallback((username: string, password: string): boolean => {
-    const user = users.find(u => u.username === username && u.password === password);
-    if (user) {
-      setAuth({
-        isAuthenticated: true,
-        currentUser: user
-      });
-      return true;
-    }
-    return false;
-  }, [users]);
-
-  const logout = useCallback(() => {
-    setAuth({
-      isAuthenticated: false,
-      currentUser: null
-    });
     localStorage.removeItem('authState');
-  }, []);
-
-  const getCurrentUser = (): User | null => {
-    return auth.currentUser;
+    return true;
   };
-
-  const canUserAccess = (requiredRole: UserRole): boolean => {
-    const currentUser = getCurrentUser();
-    if (!currentUser) return false;
-    
-    // Admin a accès à tout
-    if (currentUser.role === 'admin') return true;
-    
-    // Vérifier les permissions spécifiques
-    return currentUser.permissions?.[requiredRole] === true;
-  };
-
-  const addUser = (userData: Omit<User, 'id' | 'createdAt'>): User | null => {
-    // Vérifier si l'utilisateur existe déjà
-    const existingUser = users.find(u => u.username === userData.username);
-    if (existingUser) {
-      return null;
-    }
-
-    const newUser: User = {
-      ...userData,
-      id: crypto.randomUUID(),
-      createdAt: new Date()
-    };
-
-    setUsers(prev => [...prev, newUser]);
-    return newUser;
-  };
-
-  const updateUser = (user: User) => {
-    setUsers(prev => prev.map(u => u.id === user.id ? user : u));
-  };
-
-  const deleteUser = (id: string) => {
-    setUsers(prev => prev.filter(u => u.id !== id));
-  };
-
-  const updateUserPermissions = (userId: string, permissions: Record<string, boolean>) => {
-    setUsers(prev => prev.map(u => 
-      u.id === userId ? { ...u, permissions: { ...u.permissions, ...permissions } } : u
-    ));
-  };
-
-  return (
-    <AuthContext.Provider
-      value={{
-        auth,
-        login,
-        logout,
-        addUser,
-        updateUser,
-        deleteUser,
-        getCurrentUser,
-        canUserAccess,
-        users,
-        updateUserPermissions,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const canUserAccess = (requiredRole: UserRole) => !!currentUser && (
+    currentUser.role === 'admin' || currentUser.permissions?.[requiredRole] === true
   );
+  // Retired local account actions must never report a fictitious Cloud save.
+  const unsupportedUserChange = (): never => {
+    throw new Error('La gestion des comptes locaux est désactivée. Utilisez la gestion des comptes Lovable Cloud.');
+  };
+
+  return <AuthContext.Provider value={{
+    auth: { isAuthenticated: !!user, currentUser },
+    login, logout, getCurrentUser: () => currentUser, canUserAccess,
+    users: currentUser ? [currentUser] : [],
+    addUser: unsupportedUserChange, updateUser: unsupportedUserChange,
+    deleteUser: unsupportedUserChange, updateUserPermissions: unsupportedUserChange,
+  }}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };

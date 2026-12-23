@@ -1,5 +1,5 @@
 
-export type UserRole = 'admin' | 'manager' | 'user';
+export type UserRole = 'admin' | 'manager' | 'user' | 'readonly';
 
 export interface User {
   id: string;

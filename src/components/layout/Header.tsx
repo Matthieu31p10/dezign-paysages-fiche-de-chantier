@@ -46,9 +46,8 @@ const Header: React.FC = () => {
     })
   });
 
-  const handleLogout = () => {
-    logout();
-    navigate('/login');
+  const handleLogout = async () => {
+    if (await logout()) navigate('/login', { replace: true });
   };
 
   const isActive = (path: string) => {

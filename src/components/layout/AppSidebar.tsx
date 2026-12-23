@@ -202,7 +202,7 @@ export function AppSidebar() {
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
-                onClick={logout}
+                onClick={() => { void logout(); }}
                 tooltip={state === "collapsed" ? "Déconnexion" : undefined}
                 className={isMobile ? 'h-12 touch-target' : ''}
               >

@@ -66,8 +66,8 @@ export interface SettingsContextType {
 
 export interface AuthContextType {
   auth: AuthState;
-  login: (username: string, password: string) => boolean;
-  logout: () => void;
+  login: (username: string, password: string) => Promise<boolean>;
+  logout: () => Promise<boolean>;
   addUser: (user: Omit<User, 'id' | 'createdAt'>) => User | null;
   updateUser: (user: User) => void;
   deleteUser: (id: string) => void;

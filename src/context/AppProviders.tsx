@@ -6,6 +6,7 @@ import { SettingsProvider } from './SettingsContext';
 import { WorkLogsProvider } from './WorkLogsContext/WorkLogsContext';
 import { AppProvider } from './AppContext';
 import { AuthProvider } from './AuthContext';
+import { CloudAuthProvider } from './CloudAuthContext';
 import { PermissionsProvider } from './PermissionsContext';
 import { PerformanceProvider } from './PerformanceContext';
 import { AnalyticsProvider } from './AnalyticsContext';
@@ -29,6 +30,7 @@ const AppProviders: React.FC<AppProvidersProps> = ({ children }) => {
   return (
     <ErrorProvider>
       <QueryClientProvider client={queryClient}>
+        <CloudAuthProvider>
         <SettingsProvider>
           <AuthProvider>
             <TeamsProvider>
@@ -48,6 +50,7 @@ const AppProviders: React.FC<AppProvidersProps> = ({ children }) => {
             </TeamsProvider>
           </AuthProvider>
         </SettingsProvider>
+        </CloudAuthProvider>
       </QueryClientProvider>
     </ErrorProvider>
   );
