@@ -3,6 +3,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { FilePlus, ArrowLeft, FileBarChart } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface BlankWorkSheetHeaderProps {
   onCreateNew: () => void;
@@ -21,13 +22,13 @@ const BlankWorkSheetHeader: React.FC<BlankWorkSheetHeaderProps> = ({ onCreateNew
       </div>
       
       <div className="flex gap-2">
-        <Button
+        <PermissionGate permission="blanklogs.create"><Button
           onClick={onCreateNew}
           variant="default"
         >
           <FilePlus className="w-4 h-4 mr-2" />
           Nouvelle fiche vierge
-        </Button>
+        </Button></PermissionGate>
         
         <Button
           onClick={() => navigate('/worklogs')}

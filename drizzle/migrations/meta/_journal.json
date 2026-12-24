@@ -8,6 +8,13 @@
       "when": 1797860315042,
       "tag": "0000_create_complete_cloud_application",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798106349941,
+      "tag": "0001_secure_role_assignment",
+      "breakpoints": true
     }
   ]
 }

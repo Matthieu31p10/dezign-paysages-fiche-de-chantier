@@ -8,6 +8,7 @@ import { ProjectInfo } from '@/types/models';
 import { AlertDialog, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Dialog, DialogTrigger } from '@/components/ui/dialog';
 import { AuditButton } from '@/components/audit/AuditButton';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface ProjectDetailHeaderProps {
   project: ProjectInfo;
@@ -53,23 +54,23 @@ const ProjectDetailHeader: React.FC<ProjectDetailHeaderProps> = ({
       </div>
       
       <div className={`flex ${isMobile ? 'flex-wrap' : ''} gap-2`}>
-        <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <PermissionGate permission="projects.edit"><Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogTrigger asChild>
             <Button variant="outline" size="sm">
               <Edit className="w-4 h-4 mr-2" />
               Modifier
             </Button>
           </DialogTrigger>
-        </Dialog>
+        </Dialog></PermissionGate>
         
-        <AlertDialog>
+        <PermissionGate permission="projects.delete"><AlertDialog>
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="sm">
               <Trash className="w-4 h-4 mr-2" />
               Supprimer
             </Button>
           </AlertDialogTrigger>
-        </AlertDialog>
+        </AlertDialog></PermissionGate>
         
         <AuditButton
           entityType="project"
@@ -77,10 +78,10 @@ const ProjectDetailHeader: React.FC<ProjectDetailHeaderProps> = ({
           size="sm"
         />
         
-        <Button size="sm" className={isMobile ? "w-full mt-2" : ""} onClick={() => navigate(`/worklogs/new?projectId=${project.id}`)}>
+        <PermissionGate permission="worklogs.create"><Button size="sm" className={isMobile ? "w-full mt-2" : ""} onClick={() => navigate(`/worklogs/new?projectId=${project.id}`)}>
           <Calendar className="w-4 h-4 mr-2" />
           Nouvelle fiche de suivi
-        </Button>
+        </Button></PermissionGate>
       </div>
     </div>
   );

@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { z } from 'zod'
 import { supabase } from '@/integrations/supabase/client'
 import { toast } from '@/hooks/use-toast'
-import type { Database } from '@/integrations/supabase/legacyDatabase'
+import type { Database } from '@/integrations/supabase/types'
 
 type TableName = keyof Database['public']['Tables']
 

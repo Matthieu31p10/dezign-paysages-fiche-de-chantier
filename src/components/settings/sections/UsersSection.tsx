@@ -19,12 +19,6 @@ const UsersSection = ({ canManageUsers, onAddUserClick }: UsersSectionProps) => 
         description="Gérez les comptes utilisateurs et leurs permissions"
       >
         <div className="space-y-4">
-          <PermissionGate permission="users.manage">
-            <Button onClick={onAddUserClick} className="mb-4">
-              <Plus className="h-4 w-4 mr-2" />
-              Ajouter un utilisateur
-            </Button>
-          </PermissionGate>
           <UserList isAdmin={permissions.canManageUsers} />
         </div>
       </SettingsCard>

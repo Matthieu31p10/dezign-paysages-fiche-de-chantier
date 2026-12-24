@@ -13,9 +13,12 @@ import { AlertDialog, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import BlankSheetPDFOptionsDialog from '@/components/worksheets/BlankSheetPDFOptionsDialog';
 import { generatePDF } from '@/utils/pdf';
 import { isBlankWorksheet } from '@/components/worksheets/form/utils/generateUniqueIds';
+import PermissionGate from '@/components/common/PermissionGate';
+import { usePermissions } from '@/context/PermissionsContext';
 
 const BlankWorkSheets: React.FC = () => {
   const navigate = useNavigate();
+  const { hasPermission } = usePermissions();
   const { projectInfos = [] } = useApp();
   const { workLogs = [] } = useWorkLogs();
   const [activeTab, setActiveTab] = useState<string>("list");
@@ -28,11 +31,13 @@ const BlankWorkSheets: React.FC = () => {
   const blankWorksheets = workLogs.filter(log => log.isBlankWorksheet === true);
   
   const handleCreateNew = () => {
+    if (!hasPermission('blanklogs.create')) return;
     setEditingWorkLogId(null);
     setActiveTab("new");
   };
   
   const handleEdit = (workLogId: string) => {
+    if (!hasPermission('blanklogs.edit')) return;
     setEditingWorkLogId(workLogId);
     setActiveTab("new");
   };
@@ -115,7 +120,7 @@ const BlankWorkSheets: React.FC = () => {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList className="grid grid-cols-2 max-w-md mb-8">
           <TabsTrigger value="list">Liste des fiches</TabsTrigger>
-          <TabsTrigger value="new">Nouvelle fiche</TabsTrigger>
+          <PermissionGate permission="blanklogs.create"><TabsTrigger value="new">Nouvelle fiche</TabsTrigger></PermissionGate>
         </TabsList>
         
         <BlankWorkSheetTabContent value="list">
@@ -128,7 +133,7 @@ const BlankWorkSheets: React.FC = () => {
           />
         </BlankWorkSheetTabContent>
         
-        <BlankWorkSheetTabContent value="new">
+        <PermissionGate permission={editingWorkLogId ? 'blanklogs.edit' : 'blanklogs.create'}><BlankWorkSheetTabContent value="new">
           <BlankWorkSheetForm
             initialData={initialData}
             editingWorkLogId={editingWorkLogId}
@@ -137,7 +142,7 @@ const BlankWorkSheets: React.FC = () => {
             projectInfos={projectInfos}
             existingWorkLogs={workLogs}
           />
-        </BlankWorkSheetTabContent>
+        </BlankWorkSheetTabContent></PermissionGate>
       </Tabs>
       
       <AlertDialog open={pdfOptionsOpen} onOpenChange={setPdfOptionsOpen}>

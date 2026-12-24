@@ -1,151 +1,53 @@
-
 import { useState } from 'react';
-import { useApp } from '@/context/AppContext';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useUserManagement } from '@/hooks/useUserManagement';
+import { useCloudAuth } from '@/context/CloudAuthContext';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { User, Users, UserMinus, UserCog, Phone, Mail, Briefcase, Car } from 'lucide-react';
-import { UserRole, User as UserType } from '@/types/models';
-import AddUserDialog from './AddUserDialog';
-import EditUserDialog from './EditUserDialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { UserRole } from '@/types/models';
 
-interface UserListProps {
-  isAdmin: boolean;
-}
+const roleNames: Record<UserRole, string> = {
+  admin: 'Administrateur', manager: 'Gestionnaire', user: 'Utilisateur', readonly: 'Lecture seule',
+};
 
-const UserList = ({ isAdmin }: UserListProps) => {
-  const { settings, deleteUser } = useApp();
-  const [isAddUserDialogOpen, setIsAddUserDialogOpen] = useState(false);
-  const [isEditUserDialogOpen, setIsEditUserDialogOpen] = useState(false);
-  const [selectedUser, setSelectedUser] = useState<UserType | null>(null);
-
-  const handleDeleteUser = (user: UserType) => {
-    if (window.confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur ${user.name || user.username} ?`)) {
-      deleteUser(user.id);
-    }
-  };
-
-  const openEditDialog = (user: UserType) => {
-    setSelectedUser(user);
-    setIsEditUserDialogOpen(true);
-  };
-
-  const getRoleName = (role: UserRole): string => {
-    switch (role) {
-      case 'admin': return 'Administrateur';
-      case 'manager': return 'Gestionnaire';
-      case 'user': return 'Utilisateur';
-      default: return 'Inconnu';
-    }
-  };
-
-  return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between">
-        <div>
-          <CardTitle>Gestion des utilisateurs</CardTitle>
-          <CardDescription>
-            Gérez les utilisateurs et leurs prérogatives
-          </CardDescription>
-        </div>
-        {isAdmin && (
-          <AddUserDialog 
-            isOpen={isAddUserDialogOpen} 
-            onOpenChange={setIsAddUserDialogOpen} 
-          />
-        )}
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {settings.users && settings.users.length > 0 ? (
-            <div className="grid gap-4">
-              {settings.users.map((user) => (
-                <div key={user.id} className="flex flex-col p-4 border rounded-md">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-3">
-                      <div className="bg-primary/10 p-2 rounded-full">
-                        <User className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="font-medium">{user.name || user.username}</p>
-                        <p className="text-sm text-muted-foreground">{user.username}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="px-2 py-1 text-xs rounded-full bg-primary/10 text-primary">
-                        {getRoleName(user.role)}
-                      </span>
-                      {isAdmin && (
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={() => openEditDialog(user)}
-                            title="Modifier"
-                          >
-                            <UserCog className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="icon"
-                            onClick={() => handleDeleteUser(user)}
-                            title="Supprimer"
-                            disabled={user.id === 'admin-default'}
-                          >
-                            <UserMinus className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
-                    {user.position && (
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Briefcase className="h-4 w-4" />
-                        <span>Poste: {user.position}</span>
-                      </div>
-                    )}
-                    {user.drivingLicense && (
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Car className="h-4 w-4" />
-                        <span>Permis: {user.drivingLicense}</span>
-                      </div>
-                    )}
-                    {user.phone && (
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Phone className="h-4 w-4" />
-                        <span>{user.phone}</span>
-                      </div>
-                    )}
-                    {user.email && (
-                      <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <Mail className="h-4 w-4" />
-                        <span>{user.email}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-10">
-              <Users className="mx-auto h-10 w-10 text-muted-foreground" />
-              <p className="mt-2 text-muted-foreground">Aucun utilisateur trouvé</p>
-            </div>
-          )}
-        </div>
-      </CardContent>
-      
-      {selectedUser && (
-        <EditUserDialog
-          user={selectedUser}
-          isOpen={isEditUserDialogOpen}
-          onOpenChange={setIsEditUserDialogOpen}
-          onUserChange={setSelectedUser}
-        />
-      )}
-    </Card>
-  );
+const UserList = ({ isAdmin }: { isAdmin: boolean }) => {
+  const { users, loading, error, updateUserRole, savingRole, loadUsers } = useUserManagement();
+  const { user: currentUser } = useCloudAuth();
+  const [drafts, setDrafts] = useState<Record<string, UserRole>>({});
+  if (!isAdmin) return <p>Accès administrateur requis.</p>;
+  return <Card>
+    <CardHeader>
+      <CardTitle>Gestion des utilisateurs</CardTitle>
+      <CardDescription>Attribuez un rôle aux comptes confirmés. Les nouveaux utilisateurs créent leur compte sur la page de connexion.</CardDescription>
+    </CardHeader>
+    <CardContent className="space-y-4">
+      {loading && <p>Chargement des utilisateurs…</p>}
+      {error && <div role="alert"><p>Impossible de charger les utilisateurs.</p><Button onClick={() => { void loadUsers(); }}>Réessayer</Button></div>}
+      {!loading && !error && users.length === 0 && <p>Aucun utilisateur trouvé.</p>}
+      {users.map(user => {
+        const selected = drafts[user.id] || user.role;
+        const ownAdmin = currentUser?.id === user.id && user.role === 'admin';
+        const unchanged = user.hasAssignedRole && selected === user.role;
+        return <div key={user.id} className="space-y-3 rounded-md border p-4">
+          <div><p className="font-medium">{user.name || user.email}</p><p className="text-sm text-muted-foreground">{user.email}</p></div>
+          <p className="text-sm">Rôle actuel : {user.hasAssignedRole ? roleNames[user.role] : 'Non attribué'}</p>
+          <Label htmlFor={`role-${user.id}`}>Rôle de {user.name || user.email}</Label>
+          <Select value={selected} disabled={savingRole || ownAdmin} onValueChange={(value: UserRole) => setDrafts(prev => ({ ...prev, [user.id]: value }))}>
+            <SelectTrigger id={`role-${user.id}`}><SelectValue /></SelectTrigger>
+            <SelectContent>{Object.entries(roleNames).map(([role, name]) => <SelectItem key={role} value={role}>{name}</SelectItem>)}</SelectContent>
+          </Select>
+          <Button disabled={savingRole || ownAdmin || !!unchanged} onClick={async () => {
+            try {
+              await updateUserRole(user.id, selected);
+              setDrafts(prev => { const next = { ...prev }; delete next[user.id]; return next; });
+            } catch { /* The mutation displays the error; keep the unsaved selection. */ }
+          }}>Enregistrer le rôle</Button>
+          {ownAdmin && <p className="text-sm text-muted-foreground">Vous ne pouvez pas retirer votre propre accès administrateur.</p>}
+        </div>;
+      })}
+    </CardContent>
+  </Card>;
 };
 
 export default UserList;

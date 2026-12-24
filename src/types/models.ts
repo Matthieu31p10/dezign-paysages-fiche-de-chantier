@@ -6,6 +6,7 @@ export interface User {
   username: string;
   password: string; // In a real app, this would be hashed
   role: UserRole;
+  hasAssignedRole?: boolean;
   name?: string;
   email?: string;
   phone?: string;

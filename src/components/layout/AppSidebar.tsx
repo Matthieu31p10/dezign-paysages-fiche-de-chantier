@@ -1,3 +1,5 @@
+import { usePermissions } from '@/context/PermissionsContext';
+import { getRoutePermission } from '@/utils/permissions';
 import { useState } from "react"
 import { useIsMobile } from '@/hooks/use-mobile'
 import { 
@@ -86,6 +88,7 @@ export function AppSidebar() {
   const { state } = useSidebar()
   const location = useLocation()
   const { auth, logout } = useAuth()
+  const { hasPermission } = usePermissions()
   const { projectInfos, teams } = useApp()
   const { workLogs } = useWorkLogs()
   const isMobile = useIsMobile()
@@ -96,14 +99,10 @@ export function AppSidebar() {
     exact ? currentPath === path : currentPath.startsWith(path)
 
   const filteredNavItems = navItems.filter(item => {
-    if (item.adminOnly && auth.currentUser?.role !== 'admin') {
-      return false
-    }
-    if (item.requiredModule && auth.currentUser?.permissions) {
-      return !!auth.currentUser.permissions[item.requiredModule]
-    }
-    return true
-  })
+    const permission = getRoutePermission(item.url);
+    return !!permission && hasPermission(permission);
+  });
+
 
   const userInitials = auth.currentUser && auth.currentUser.name 
     ? auth.currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase()

@@ -41,41 +41,41 @@ export interface UserPermissions {
 // Permissions prédéfinies du système
 export const SYSTEM_PERMISSIONS: Permission[] = [
   // Projets/Chantiers
-  { id: 'projects.view', category: 'projects', action: 'view', description: 'Consulter les chantiers', requiredLevel: 'user' },
-  { id: 'projects.create', category: 'projects', action: 'create', description: 'Créer des chantiers', requiredLevel: 'manager' },
-  { id: 'projects.edit', category: 'projects', action: 'edit', description: 'Modifier les chantiers', requiredLevel: 'manager' },
-  { id: 'projects.delete', category: 'projects', action: 'delete', description: 'Supprimer les chantiers', requiredLevel: 'admin' },
-  { id: 'projects.archive', category: 'projects', action: 'archive', description: 'Archiver les chantiers', requiredLevel: 'manager' },
+  { id: 'projects.view', category: 'projects', action: 'view', description: 'Consulter les chantiers', requiredLevel: 'readonly' },
+  { id: 'projects.create', category: 'projects', action: 'create', description: 'Créer des chantiers', requiredLevel: 'user' },
+  { id: 'projects.edit', category: 'projects', action: 'edit', description: 'Modifier les chantiers', requiredLevel: 'user' },
+  { id: 'projects.delete', category: 'projects', action: 'delete', description: 'Supprimer les chantiers', requiredLevel: 'manager' },
+  { id: 'projects.archive', category: 'projects', action: 'archive', description: 'Archiver les chantiers', requiredLevel: 'user' },
 
   // Fiches de suivi
-  { id: 'worklogs.view', category: 'worklogs', action: 'view', description: 'Consulter les fiches de suivi', requiredLevel: 'user' },
+  { id: 'worklogs.view', category: 'worklogs', action: 'view', description: 'Consulter les fiches de suivi', requiredLevel: 'readonly' },
   { id: 'worklogs.create', category: 'worklogs', action: 'create', description: 'Créer des fiches de suivi', requiredLevel: 'user' },
   { id: 'worklogs.edit', category: 'worklogs', action: 'edit', description: 'Modifier les fiches de suivi', requiredLevel: 'user' },
   { id: 'worklogs.delete', category: 'worklogs', action: 'delete', description: 'Supprimer les fiches de suivi', requiredLevel: 'manager' },
   { id: 'worklogs.export', category: 'worklogs', action: 'export', description: 'Exporter les fiches de suivi', requiredLevel: 'user' },
 
   // Fiches vierges
-  { id: 'blanklogs.view', category: 'blanklogs', action: 'view', description: 'Consulter les fiches vierges', requiredLevel: 'user' },
+  { id: 'blanklogs.view', category: 'blanklogs', action: 'view', description: 'Consulter les fiches vierges', requiredLevel: 'readonly' },
   { id: 'blanklogs.create', category: 'blanklogs', action: 'create', description: 'Créer des fiches vierges', requiredLevel: 'user' },
   { id: 'blanklogs.edit', category: 'blanklogs', action: 'edit', description: 'Modifier les fiches vierges', requiredLevel: 'user' },
   { id: 'blanklogs.delete', category: 'blanklogs', action: 'delete', description: 'Supprimer les fiches vierges', requiredLevel: 'manager' },
 
   // Rapports et bilans
-  { id: 'reports.view', category: 'reports', action: 'view', description: 'Consulter les bilans', requiredLevel: 'user' },
+  { id: 'reports.view', category: 'reports', action: 'view', description: 'Consulter les bilans', requiredLevel: 'readonly' },
   { id: 'reports.export', category: 'reports', action: 'export', description: 'Exporter les rapports', requiredLevel: 'user' },
   { id: 'reports.manage', category: 'reports', action: 'manage', description: 'Gérer les paramètres de rapports', requiredLevel: 'manager' },
 
   // Planification
-  { id: 'schedule.view', category: 'schedule', action: 'view', description: 'Consulter la planification', requiredLevel: 'user' },
-  { id: 'schedule.edit', category: 'schedule', action: 'edit', description: 'Modifier la planification', requiredLevel: 'manager' },
+  { id: 'schedule.view', category: 'schedule', action: 'view', description: 'Consulter la planification', requiredLevel: 'readonly' },
+  { id: 'schedule.edit', category: 'schedule', action: 'edit', description: 'Modifier la planification', requiredLevel: 'user' },
 
   // Équipes
-  { id: 'teams.view', category: 'teams', action: 'view', description: 'Consulter les équipes', requiredLevel: 'user' },
-  { id: 'teams.manage', category: 'teams', action: 'manage', description: 'Gérer les équipes', requiredLevel: 'admin' },
+  { id: 'teams.view', category: 'teams', action: 'view', description: 'Consulter les équipes', requiredLevel: 'readonly' },
+  { id: 'teams.manage', category: 'teams', action: 'manage', description: 'Gérer les équipes', requiredLevel: 'manager' },
 
   // Paramètres
-  { id: 'settings.view', category: 'settings', action: 'view', description: 'Accéder aux paramètres', requiredLevel: 'user' },
-  { id: 'settings.edit', category: 'settings', action: 'edit', description: 'Modifier les paramètres de base', requiredLevel: 'manager' },
+  { id: 'settings.view', category: 'settings', action: 'view', description: 'Accéder aux paramètres', requiredLevel: 'admin' },
+  { id: 'settings.edit', category: 'settings', action: 'edit', description: 'Modifier les paramètres de base', requiredLevel: 'admin' },
   { id: 'settings.manage', category: 'settings', action: 'manage', description: 'Gérer tous les paramètres', requiredLevel: 'admin' },
 
   // Utilisateurs

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useApp } from '@/context/AppContext';
 import { Tabs } from '@/components/ui/tabs';
-import AddUserDialog from '@/components/settings/AddUserDialog';
 import SettingsHeader from '@/components/settings/SettingsHeader';
 import SettingsTabsList from '@/components/settings/SettingsTabsList';
 import SettingsTabsContent from '@/components/settings/SettingsTabsContent';
@@ -25,10 +24,6 @@ const Settings = () => {
         />
       </Tabs>
       
-      <AddUserDialog
-        isOpen={isAddUserDialogOpen}
-        onOpenChange={setIsAddUserDialogOpen}
-      />
     </div>
   );
 };

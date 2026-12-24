@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ProjectInfo } from '@/types/models';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface WorkLogsHeaderProps {
   projectInfos: ProjectInfo[];
@@ -21,13 +22,13 @@ const WorkLogsHeader: React.FC<WorkLogsHeaderProps> = ({ projectInfos }) => {
         </p>
       </div>
       
-      <Button 
+      <PermissionGate permission="worklogs.create"><Button 
         onClick={() => navigate('/worklogs/new')}
         disabled={projectInfos.length === 0}
       >
         <Plus className="w-4 h-4 mr-2" />
         Nouvelle fiche
-      </Button>
+      </Button></PermissionGate>
     </div>
   );
 };

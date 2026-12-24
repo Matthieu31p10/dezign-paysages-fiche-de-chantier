@@ -1,9 +1,10 @@
-import React, { createContext, useContext, ReactNode, useEffect, useState } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import React, { createContext, useContext, ReactNode, useMemo } from 'react';
+import { useAuth } from './AuthContext';
 import { PermissionLevel, UserPermissions } from '@/types/permissions';
 import { checkPermission, findPermission, getUserAvailablePermissions } from '@/utils/permissions';
 
 interface PermissionsContextType {
+  loading: boolean;
   userLevel: PermissionLevel;
   userPermissions: UserPermissions;
   hasPermission: (permissionId: string) => boolean;
@@ -18,39 +19,9 @@ interface PermissionsProviderProps {
 }
 
 export const PermissionsProvider = ({ children }: PermissionsProviderProps) => {
-  const [userLevel, setUserLevel] = useState<PermissionLevel>('user');
-  const [isLoading, setIsLoading] = useState(true);
-  
-  // Récupérer le niveau utilisateur depuis Supabase
-  useEffect(() => {
-    const fetchUserRole = async () => {
-      try {
-        const { data: { user } } = await supabase.auth.getUser();
-        if (!user) {
-          setUserLevel('readonly');
-          setIsLoading(false);
-          return;
-        }
-
-        const { data: profile } = await supabase
-          .from('profiles')
-          .select('role')
-          .eq('id', user.id)
-          .single();
-
-        const role = (profile?.role as PermissionLevel) || 'user';
-        setUserLevel(role);
-        
-      } catch (error) {
-        console.error('Erreur lors de la récupération du rôle:', error);
-        setUserLevel('user');
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchUserRole();
-  }, []);
+  const { auth, permissionsLoading: loading, hasAssignedRole } = useAuth();
+  const userLevel: PermissionLevel = auth.currentUser?.role || 'readonly';
+  const enabled = auth.isAuthenticated && hasAssignedRole && !loading;
   
   const userPermissions: UserPermissions = {
     level: userLevel,
@@ -62,6 +33,7 @@ export const PermissionsProvider = ({ children }: PermissionsProviderProps) => {
    * Vérifie si l'utilisateur a une permission spécifique
    */
   const hasPermission = (permissionId: string): boolean => {
+    if (!enabled) return false;
     const permission = findPermission(permissionId);
     if (!permission) {
       console.warn(`Permission inconnue: ${permissionId}`);
@@ -85,13 +57,10 @@ export const PermissionsProvider = ({ children }: PermissionsProviderProps) => {
   };
 
   // Obtenir toutes les permissions disponibles pour cet utilisateur
-  const availablePermissions = getUserAvailablePermissions(
-    userPermissions.level,
-    userPermissions.customPermissions,
-    userPermissions.restrictions
-  );
+  const availablePermissions = useMemo(() => enabled ? getUserAvailablePermissions(userLevel) : [], [enabled, userLevel]);
 
   const value: PermissionsContextType = {
+    loading,
     userLevel,
     userPermissions,
     hasPermission,

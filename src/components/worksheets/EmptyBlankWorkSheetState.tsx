@@ -3,6 +3,7 @@ import React from 'react';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { FilePlus } from 'lucide-react';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface EmptyBlankWorkSheetStateProps {
   onCreateNew: () => void;
@@ -26,10 +27,10 @@ const EmptyBlankWorkSheetState: React.FC<EmptyBlankWorkSheetStateProps> = ({ onC
         </div>
       </CardContent>
       <CardFooter className="flex justify-center pt-4">
-        <Button onClick={onCreateNew} className="min-w-32">
+        <PermissionGate permission="blanklogs.create"><Button onClick={onCreateNew} className="min-w-32">
           <FilePlus className="h-4 w-4 mr-2" />
           Créer une fiche vierge
-        </Button>
+        </Button></PermissionGate>
       </CardFooter>
     </Card>
   );

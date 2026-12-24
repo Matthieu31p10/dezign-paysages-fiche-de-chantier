@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Plus, FileText, Archive } from 'lucide-react';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface ProjectsEmptyStateProps {
   type: 'active' | 'archived';
@@ -18,10 +19,10 @@ const ProjectsEmptyState = ({ type, hasProjects, onCreateProject }: ProjectsEmpt
             <p className="text-muted-foreground mb-6">
               Vous n'avez pas encore créé de fiche chantier. Commencez par créer votre premier chantier.
             </p>
-            <Button onClick={onCreateProject}>
+            <PermissionGate permission="projects.create"><Button onClick={onCreateProject}>
               <Plus className="w-4 h-4 mr-2" />
               Nouveau chantier
-            </Button>
+            </Button></PermissionGate>
           </div>
         ) : (
           <div>

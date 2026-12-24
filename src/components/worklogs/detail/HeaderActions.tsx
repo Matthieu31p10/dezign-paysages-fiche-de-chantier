@@ -5,6 +5,7 @@ import { Edit, Trash, Mail, FileText } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useWorkLogDetail } from './WorkLogDetailContext';
 import PDFOptionsDialog from './PDFOptionsDialog';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface HeaderActionsProps {
   workLogId: string;
@@ -40,23 +41,23 @@ const HeaderActions: React.FC<HeaderActionsProps> = ({ workLogId }) => {
         Envoyer par email
       </Button>
       
-      <Button 
+      <PermissionGate permission="worklogs.edit"><Button 
         variant="outline" 
         size="sm"
         onClick={handleEditClick}
       >
         <Edit className="w-4 h-4 mr-2" />
         Modifier
-      </Button>
+      </Button></PermissionGate>
       
-      <Button 
+      <PermissionGate permission="worklogs.delete"><Button 
         variant="destructive" 
         size="sm"
         onClick={confirmDelete}
       >
         <Trash className="w-4 h-4 mr-2" />
         Supprimer
-      </Button>
+      </Button></PermissionGate>
       
       <PDFOptionsDialog
         open={isPDFDialogOpen}

@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Plus } from 'lucide-react';
 import ProjectForm from './ProjectForm';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface ProjectsHeaderProps {
   isFormDialogOpen: boolean;
@@ -19,7 +20,7 @@ const ProjectsHeader = ({ isFormDialogOpen, onFormDialogChange, onFormSuccess }:
         </p>
       </div>
       
-      <Dialog open={isFormDialogOpen} onOpenChange={onFormDialogChange}>
+      <PermissionGate permission="projects.create"><Dialog open={isFormDialogOpen} onOpenChange={onFormDialogChange}>
         <DialogTrigger asChild>
           <Button>
             <Plus className="w-4 h-4 mr-2" />
@@ -32,7 +33,7 @@ const ProjectsHeader = ({ isFormDialogOpen, onFormDialogChange, onFormSuccess }:
           </DialogHeader>
           <ProjectForm onSuccess={onFormSuccess} />
         </DialogContent>
-      </Dialog>
+      </Dialog></PermissionGate>
     </div>
   );
 };

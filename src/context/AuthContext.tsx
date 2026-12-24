@@ -1,28 +1,16 @@
 import React, { createContext, useContext } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { User, UserRole } from '@/types/models';
 import { AuthContextType } from './types';
 import { useCloudAuth } from './CloudAuthContext';
-import { supabase } from '@/integrations/supabase/client';
+import { useCurrentIdentity } from '@/hooks/useCurrentIdentity';
+import { findPermission, checkPermission, hasPermissionLevel } from '@/utils/permissions';
 import { toast } from 'sonner';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, signIn, signOut } = useCloudAuth();
-  const { data: identity } = useQuery({
-    queryKey: ['current-user-profile', user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const [profileResult, roleResult] = await Promise.all([
-        supabase.from('profiles').select('first_name,last_name,permissions').eq('id', user!.id).maybeSingle(),
-        supabase.rpc('get_user_role_secure', { _user_id: user!.id }),
-      ]);
-      if (profileResult.error) throw profileResult.error;
-      if (roleResult.error) throw roleResult.error;
-      return { profile: profileResult.data, role: roleResult.data };
-    },
-  });
+  const { data: identity, loading: permissionsLoading, error: identityError } = useCurrentIdentity();
 
   const metadata = user?.user_metadata;
   const profile = identity?.profile;
@@ -53,9 +41,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem('authState');
     return true;
   };
-  const canUserAccess = (requiredRole: UserRole) => !!currentUser && (
-    currentUser.role === 'admin' || currentUser.permissions?.[requiredRole] === true
-  );
+  const canUserAccess = (required: string) => {
+    if (!currentUser || permissionsLoading || identityError || !identity?.hasAssignedRole) return false;
+    if (['admin', 'manager', 'user', 'readonly'].includes(required)) {
+      return hasPermissionLevel(currentUser.role, required as UserRole);
+    }
+    const category = required === 'blanksheets' ? 'blanklogs' : required;
+    const permission = findPermission(`${category}.view`);
+    return !!permission && checkPermission(permission, currentUser.role);
+  };
   // Retired local account actions must never report a fictitious Cloud save.
   const unsupportedUserChange = (): never => {
     throw new Error('La gestion des comptes locaux est désactivée. Utilisez la gestion des comptes Lovable Cloud.');
@@ -63,6 +57,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   return <AuthContext.Provider value={{
     auth: { isAuthenticated: !!user, currentUser },
+    permissionsLoading, hasAssignedRole: !!identity?.hasAssignedRole && !identityError,
     login, logout, getCurrentUser: () => currentUser, canUserAccess,
     users: currentUser ? [currentUser] : [],
     addUser: unsupportedUserChange, updateUser: unsupportedUserChange,

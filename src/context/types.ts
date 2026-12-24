@@ -66,13 +66,15 @@ export interface SettingsContextType {
 
 export interface AuthContextType {
   auth: AuthState;
+  permissionsLoading: boolean;
+  hasAssignedRole: boolean;
   login: (username: string, password: string) => Promise<boolean>;
   logout: () => Promise<boolean>;
   addUser: (user: Omit<User, 'id' | 'createdAt'>) => User | null;
   updateUser: (user: User) => void;
   deleteUser: (id: string) => void;
   getCurrentUser: () => User | null;
-  canUserAccess: (requiredRole: UserRole) => boolean;
+  canUserAccess: (requiredRole: string) => boolean;
   users?: User[];
   updateUserPermissions?: (userId: string, permissions: Record<string, boolean>) => void;
 }

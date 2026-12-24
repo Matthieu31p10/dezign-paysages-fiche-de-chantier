@@ -1,4 +1,4 @@
 # Architecture rules
 
-- During the Cloud migration, resolve the application's client import to `applicationClient.ts`, which reuses the generated Cloud client with the preserved legacy table contract; this keeps existing queries type-safe without modifying generated files or creating a second auth session. Remove the adapter and aliases once Cloud contains the legacy schema; the contract does not imply that tables or data have been migrated.
+- Import the generated Cloud client and generated database types directly; the Cloud schema now defines application tables and role functions, so no legacy contract alias or second client is needed.
 - Mount one CloudAuthProvider inside QueryClientProvider; useSupabaseAuth and AuthContext consume it so menus, protected pages and sign-out share one Cloud session.

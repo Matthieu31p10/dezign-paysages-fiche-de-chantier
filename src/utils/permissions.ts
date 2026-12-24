@@ -1,5 +1,25 @@
 import { PermissionLevel, Permission, SYSTEM_PERMISSIONS } from '@/types/permissions';
 
+export const getHighestRole = (roles: string[]): PermissionLevel => {
+  return (['admin', 'manager', 'user', 'readonly'] as PermissionLevel[]).find(role => roles.includes(role)) || 'readonly';
+};
+
+export const getRoutePermission = (pathname: string): string | undefined => {
+  if (pathname === '/settings' || pathname.startsWith('/settings/')) return 'settings.manage';
+  if (pathname === '/phase4' || pathname.startsWith('/phase4/')) return 'system.admin';
+  if (pathname === '/projects/new') return 'projects.create';
+  if (/^\/projects\/[^/]+\/edit\/?$/.test(pathname)) return 'projects.edit';
+  if (pathname.startsWith('/projects')) return 'projects.view';
+  if (pathname === '/worklogs/new') return 'worklogs.create';
+  if (/^\/worklogs\/[^/]+\/edit\/?$/.test(pathname)) return 'worklogs.edit';
+  if (pathname.startsWith('/worklogs')) return 'worklogs.view';
+  if (pathname === '/blank-worksheets/new') return 'blanklogs.create';
+  if (pathname.startsWith('/blank-worksheets')) return 'blanklogs.view';
+  if (pathname.startsWith('/passages')) return 'schedule.view';
+  if (pathname.startsWith('/reports') || pathname.startsWith('/analytics')) return 'reports.view';
+  return pathname === '/' ? 'projects.view' : undefined;
+};
+
 /**
  * Vérifie si un niveau de permission est suffisant pour une permission donnée
  */
@@ -28,13 +48,11 @@ export const checkPermission = (
     return false;
   }
 
-  // Vérification des permissions personnalisées
-  if (customPermissions && permission.id in customPermissions) {
-    return customPermissions[permission.id];
-  }
+  // Custom preferences can restrict, never grant privileges beyond the Cloud role.
+  if (customPermissions?.[permission.id] === false) return false;
 
   // Vérification du mode développement
-  if (permission.isDevelopment && process.env.NODE_ENV !== 'development') {
+  if (permission.isDevelopment && !import.meta.env.DEV) {
     return false;
   }
 

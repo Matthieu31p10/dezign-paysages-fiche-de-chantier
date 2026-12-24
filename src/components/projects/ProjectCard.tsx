@@ -8,6 +8,7 @@ import { Building2, Calendar, Clock, FileText, Home, Landmark, MapPin, Phone, Us
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface ProjectCardProps {
   project: ProjectInfo;
@@ -134,7 +135,7 @@ const ProjectCard = ({ project, onSelect, totalPersonnel = 0 }: ProjectCardProps
         </Button>
         
         {onSelect && (
-          <Button
+          <PermissionGate permission="worklogs.create"><Button
             size="sm"
             onClick={() => onSelect(project.id)}
             className="flex-1 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 transition-all duration-200"
@@ -142,7 +143,7 @@ const ProjectCard = ({ project, onSelect, totalPersonnel = 0 }: ProjectCardProps
           >
             <User className="h-4 w-4 mr-1" aria-hidden="true" />
             Sélectionner
-          </Button>
+          </Button></PermissionGate>
         )}
       </CardFooter>
     </Card>

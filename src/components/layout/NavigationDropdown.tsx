@@ -1,3 +1,5 @@
+import { usePermissions } from '@/context/PermissionsContext';
+import { getRoutePermission } from '@/utils/permissions';
 import { useState } from "react"
 import { NavLink, useLocation } from "react-router-dom"
 import { useAuth } from '@/context/AuthContext'
@@ -76,7 +78,7 @@ const navItems = [
 
 export function NavigationDropdown() {
   const location = useLocation()
-  const { auth } = useAuth()
+  const { hasPermission } = usePermissions()
   const { projectInfos, teams } = useApp()
   const { workLogs } = useWorkLogs()
   const { getRecentFavorites } = useFavorites()
@@ -86,14 +88,10 @@ export function NavigationDropdown() {
     exact ? currentPath === path : currentPath.startsWith(path)
 
   const filteredNavItems = navItems.filter(item => {
-    if (item.adminOnly && auth.currentUser?.role !== 'admin') {
-      return false
-    }
-    if (item.requiredModule && auth.currentUser?.permissions) {
-      return !!auth.currentUser.permissions[item.requiredModule]
-    }
-    return true
-  })
+    const permission = getRoutePermission(item.url);
+    return !!permission && hasPermission(permission);
+  });
+
 
   const recentFavorites = getRecentFavorites(4)
 

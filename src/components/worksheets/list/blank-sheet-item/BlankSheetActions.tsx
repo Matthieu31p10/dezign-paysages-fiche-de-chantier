@@ -4,6 +4,7 @@ import { LoadingButton } from '@/components/ui/loading-button';
 import { Pencil, Printer, FileDown } from 'lucide-react';
 import { WorkLog } from '@/types/models';
 import { useLoadingState } from '@/hooks/useLoadingState';
+import PermissionGate from '@/components/common/PermissionGate';
 
 interface BlankSheetActionsProps {
   sheet: WorkLog;
@@ -22,7 +23,7 @@ const BlankSheetActions: React.FC<BlankSheetActionsProps> = ({
   return (
     <div className="flex flex-wrap gap-2">
       {onEdit && (
-        <LoadingButton 
+        <PermissionGate permission="blanklogs.edit"><LoadingButton 
           variant="outline" 
           size="sm" 
           onClick={() => onEdit(sheet.id)}
@@ -31,7 +32,7 @@ const BlankSheetActions: React.FC<BlankSheetActionsProps> = ({
         >
           <Pencil className="h-4 w-4" />
           <span className="hidden sm:inline ml-1">Modifier</span>
-        </LoadingButton>
+        </LoadingButton></PermissionGate>
       )}
       
       {onExportPDF && (

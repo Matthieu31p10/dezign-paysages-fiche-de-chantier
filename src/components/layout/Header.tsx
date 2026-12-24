@@ -1,3 +1,5 @@
+import { usePermissions } from '@/context/PermissionsContext';
+import { getRoutePermission } from '@/utils/permissions';
 
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -31,6 +33,7 @@ const navItems = [
 
 const Header: React.FC = () => {
   const { auth, logout } = useAuth();
+  const { hasPermission } = usePermissions();
   const { projectInfos, teams } = useApp();
   const { workLogs } = useWorkLogs();
   const location = useLocation();
@@ -59,14 +62,10 @@ const Header: React.FC = () => {
     : 'U';
 
   const filteredNavItems = navItems.filter(item => {
-    if (item.adminOnly && auth.currentUser?.role !== 'admin') {
-      return false;
-    }
-    if (item.requiredModule && auth.currentUser?.permissions) {
-      return !!auth.currentUser.permissions[item.requiredModule];
-    }
-    return true;
+    const permission = getRoutePermission(item.path);
+    return !!permission && hasPermission(permission);
   });
+
 
   const getButtonStyles = (item: any, isActive: boolean) => {
     const baseStyles = "relative px-4 py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg border-2";
